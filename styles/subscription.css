@@ -1,0 +1,115 @@
+/* Subscription Page Styles */
+.plan-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('../images/leo.jpg');
+    background-size: cover;
+    background-position: center;
+    padding: 20px;
+}
+
+.plan-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.plan-title {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.plans-grid {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.plan-card {
+    background: rgba(20, 20, 20, 0.9);
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 30px;
+    width: 300px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.plan-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary-red);
+}
+
+.plan-name {
+    color: var(--primary-red);
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.plan-price {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.plan-features {
+    text-align: left;
+    margin-bottom: 30px;
+    flex-grow: 1;
+}
+
+.feature-item {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ccc;
+}
+
+.btn-subscribe {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary-red);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 4px;
+    margin-top: auto;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-subscribe:hover {
+    background: #f40612;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .plan-container {
+        padding: 40px 20px;
+        min-height: auto;
+    }
+
+    .plan-title {
+        font-size: 2rem;
+    }
+
+    .plans-grid {
+        flex-direction: column;
+        width: 100%;
+        align-items: center;
+    }
+
+    .plan-card {
+        width: 100%;
+        max-width: 400px;
+    }
+}

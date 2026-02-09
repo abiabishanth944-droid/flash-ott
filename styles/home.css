@@ -1,0 +1,692 @@
+/* Dashboard / Home Styles */
+.navbar {
+    background-color: var(--background-black);
+    /* Will become transparent via JS scroll later */
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 10%, rgba(0, 0, 0, 0));
+    padding: 0 4%;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    transition: background-color 0.3s;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.nav-logo {
+    color: var(--primary-red);
+    font-size: 25px;
+    font-weight: bold;
+    margin-right: 25px;
+    text-transform: uppercase;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links li a {
+    font-size: 14px;
+    color: #e5e5e5;
+    transition: color 0.3s;
+    position: relative;
+}
+
+.nav-links li a:hover {
+    color: #b3b3b3;
+}
+
+.nav-links li a.active {
+    color: white;
+    font-weight: 600;
+}
+
+.nav-links li a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-red);
+}
+
+.nav-right {
+    color: white;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}
+
+.nav-login {
+    color: white;
+    text-decoration: none;
+    margin-right: 15px;
+    font-weight: bold;
+}
+
+.nav-profile {
+    text-decoration: none;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 0;
+}
+
+.profile-avatar-container {
+    width: 30px;
+    height: 30px;
+    background-color: #e50914;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Search Icon */
+.nav-search {
+    cursor: pointer;
+    font-size: 1.2rem;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+}
+
+/* Hero Section */
+.hero {
+    position: relative;
+    height: 80vh;
+    /* 80% viewport height */
+    width: 100%;
+    background-image: linear-gradient(rgba(0, 0, 0, 0), #141414), url('../images/leo.jpg');
+    background-size: cover;
+    background-position: center top;
+    display: flex;
+    align-items: center;
+    padding-left: 0;
+    transition: opacity 0.3s ease;
+}
+
+.hero.hidden {
+    display: none;
+}
+
+.hero-content {
+    width: 100%;
+    max-width: 60%;
+    z-index: 10;
+    padding-left: 4%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.hero-desc {
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin-bottom: 2rem;
+    display: block;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.45);
+    max-width: 700px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0;
+    width: auto;
+}
+
+.btn {
+    padding: 0.8rem 2rem;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.2s;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+.btn-white {
+    background-color: white;
+    color: black;
+}
+
+.btn-gray {
+    background-color: rgba(109, 109, 110, 0.7);
+    color: white;
+}
+
+/* Video Rows */
+.row-container {
+    padding-left: 4%;
+    margin-bottom: 4rem;
+    position: relative;
+    z-index: 20;
+    margin-top: 0;
+}
+
+/* Position the first row to overlap hero by default */
+#rows-container .row-container:first-child {
+    transition: margin-top 0.3s ease;
+    margin-top: -150px;
+    /* Pull up over hero gradient */
+}
+
+.hero.hidden~#rows-container .row-container:first-child,
+body:not(:has(.hero:not(.hidden))) #rows-container .row-container:first-child {
+    margin-top: 90px;
+    /* Space below navbar when hero is hidden */
+}
+
+.row-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #e5e5e5;
+}
+
+.row-title:hover {
+    color: white;
+    cursor: pointer;
+}
+
+.row-posters {
+    display: grid;
+    grid-auto-flow: column;
+    /* Desktop: 6 posters per row */
+    grid-auto-columns: calc((100% - 50px) / 6);
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px 4%;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.row-posters::-webkit-scrollbar {
+    display: none;
+}
+
+/* Poster sizing */
+.poster {
+    width: 100%;
+    /* Enforce strict 2:3 aspect ratio like standard movie posters */
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    transition: transform 0.3s;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    display: block;
+}
+
+.poster-wrapper {
+    /* Ensure wrapper matches poster size dynamics */
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    /* Clean edges during hover scale */
+    border-radius: 4px;
+}
+
+/* Specific overrides for Large Rows (e.g. detailed posters) */
+.row-posters-large .poster,
+.row-posters-large .poster-wrapper {
+    aspect-ratio: 2 / 3;
+    /* Keep consistent or use 16/9 if wide is desired */
+}
+
+/* Ensure Grid columns are respected */
+.row-posters {
+    /* Fix weird gap issues */
+    grid-auto-columns: calc((100% - 60px) / 6);
+    /* accounting for gaps */
+}
+
+/* Poster Hover Effects */
+.poster:hover {
+    transform: scale(1.1);
+    opacity: 1;
+    z-index: 10;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    filter: brightness(1.1);
+}
+
+/* Scroll Arrows */
+.scroll-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    width: 40px;
+    height: 40px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.3s, background-color 0.3s;
+    user-select: none;
+}
+
+.row-container:hover .scroll-arrow {
+    opacity: 1;
+}
+
+.scroll-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.scroll-arrow-left {
+    left: 10px;
+}
+
+.scroll-arrow-right {
+    right: 10px;
+}
+
+/* Watch Page */
+.watch-container {
+    height: 100vh;
+    width: 100vw;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-direction: column;
+}
+
+.back-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 100;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.back-btn:hover {
+    background: rgba(0, 0, 0, 0.6);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateX(-3px);
+}
+
+.video-player {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.upload-container {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.upload-btn {
+    color: white;
+}
+
+
+.menu-btn {
+    background: transparent;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    opacity: 0.8;
+}
+
+.menu-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.menu-dropdown {
+    position: absolute;
+    bottom: 50px;
+    right: 0;
+    background: rgba(20, 20, 20, 0.95);
+    border-radius: 6px;
+    padding: 5px 0;
+    min-width: 180px;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.menu-dropdown.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.menu-item {
+    padding: 12px 20px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Splash Screen Animation */
+.splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeOut 0.5s ease-out 3.5s forwards;
+}
+
+.splash-logo {
+    font-size: 8rem;
+    font-weight: 900;
+    color: var(--primary-red);
+    transform: scale(0);
+    animation: zoomIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.5s;
+    text-transform: uppercase;
+    letter-spacing: -5px;
+}
+
+.splash-logo span {
+    display: inline-block;
+    opacity: 0;
+    animation: fadeIn 0.5s forwards 1.5s;
+}
+
+@keyframes zoomIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+    }
+}
+
+
+/* =====================
+   MOBILE RESPONSIVE
+===================== */
+
+/* Tablet Responsive */
+@media (max-width: 1024px) {
+    .row-posters {
+        /* Tablet: 3 posters per row */
+        grid-auto-columns: calc((100% - 20px) / 3);
+    }
+}
+
+@media (max-width: 768px) {
+
+    body {
+        overflow-x: hidden;
+    }
+
+    /* Navbar Mobile */
+    .navbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 4%;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.6));
+    }
+
+    .nav-left {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .nav-logo {
+        margin-right: 0;
+        font-size: 20px;
+    }
+
+    /* Make links scrollable horizontally locally or hidden behind menu */
+    /* For this simple implementation, we'll make them scrollable below the logo */
+    .nav-links {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 5px;
+        gap: 15px;
+        scrollbar-width: none;
+        /* Hide scrollbar */
+        white-space: nowrap;
+        order: 3;
+        /* Move to bottom of nav block */
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-links li a {
+        font-size: 13px;
+        padding: 5px 0;
+    }
+
+    .nav-right {
+        position: relative;
+        /* Reset absolute */
+        top: auto;
+        right: auto;
+        margin-left: 0;
+        /* Let flexbox handle spacing */
+        margin: 0;
+        gap: 15px;
+        /* Reduce gap */
+    }
+
+    .nav-login {
+        display: none;
+        /* Hide login text on mobile */
+    }
+
+    .nav-search {
+        margin-right: 0;
+        /* Remove extra margin */
+    }
+
+    /* Hero Section Mobile */
+    .hero {
+        height: 55vh;
+        background-position: center center;
+    }
+
+    .hero-content {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .hero-title {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .hero-desc {
+        font-size: 1rem;
+        max-width: 100%;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        /* Limit text lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+
+    .hero-buttons {
+        padding: 0;
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    /* Rows */
+    .row-container {
+        padding-left: 4%;
+    }
+
+    .row-posters {
+        /* Mobile: 2 posters per row */
+        grid-auto-columns: calc((100% - 10px) / 2);
+    }
+
+    .hero.hidden~#rows-container .row-container:first-child,
+    body:not(:has(.hero:not(.hidden))) #rows-container .row-container:first-child {
+        margin-top: 130px;
+        /* More space for stacked navbar */
+    }
+
+    .poster {
+        /* Reset fixed sizes to rely on grid */
+        width: 100%;
+        height: auto;
+    }
+
+    .row-posters-large .poster {
+        width: 100%;
+        height: auto;
+    }
+
+    /* Watch Page Mobile */
+    .watch-container {
+        height: 100vh;
+        /* Fallback */
+        height: 100dvh;
+        /* Dynamic viewport height */
+    }
+
+    .back-btn {
+        top: 10px;
+        left: 10px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .menu-container {
+        bottom: 80px;
+        /* Aligned with desktop, above controls */
+        right: 15px;
+    }
+
+    .menu-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .menu-dropdown {
+        bottom: 50px;
+        right: 0;
+        width: 180px;
+    }
+}

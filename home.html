@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash OTT - Home</title>
+    <link rel="icon" type="image/png" href="images/flash.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/home.css">
+    <link rel="stylesheet" href="styles/modal.css">
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splash">
+        <div class="splash-logo">F<span>LASH</span></div>
+    </div>
+
+    <!-- Premium Modal -->
+    <div class="modal-overlay" id="premium-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closePremiumModal()">&times;</button>
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                    <path d="M12 2L9.09 9.26 2 9.27l5.82 5.01L5.82 22 12 17.27 18.18 22l-2.09-7.72L22 9.27l-7.09.01z" />
+                </svg>
+            </div>
+            <h3 class="modal-title">Premium Content</h3>
+            <p class="modal-text">This title is available exclusively for premium subscribers. Upgrade your plan to
+                unlock unlimited access to all premium movies and shows.</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" onclick="closePremiumModal()">Maybe Later</button>
+                <button class="modal-btn modal-btn-primary" onclick="window.location.href='subscription.html'">Subscribe
+                    Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- More Info Modal -->
+    <div class="modal-overlay" id="more-info-modal">
+        <div class="modal-content" style="text-align: left; max-width: 600px;">
+            <button class="modal-close" onclick="closeInfoModal()">&times;</button>
+            <h2 id="info-title" style="margin-bottom: 10px; font-size: 2rem;">Movie Title</h2>
+            <div style="margin-bottom: 15px; color: #aaa; font-size: 0.9rem;">
+                <span id="info-match" style="color: #46d369; font-weight: bold; margin-right: 10px;">98% Match</span>
+                <span id="info-year">2023</span>
+            </div>
+            <p id="info-desc" style="color: #ccc; line-height: 1.5; margin-bottom: 20px;">Movie description goes here...
+            </p>
+            <div style="border-top: 1px solid #333; padding-top: 15px;">
+                <p style="margin-bottom: 5px;"><span style="color: #666;">Cast:</span> <span id="info-cast"
+                        style="color: #ddd;"></span></p>
+                <p><span style="color: #666;">Genres:</span> <span id="info-genre" style="color: #ddd;">Action,
+                        Thriller</span></p>
+            </div>
+            <div class="modal-actions" style="margin-top: 20px; justify-content: flex-start;">
+                <button class="modal-btn modal-btn-primary" id="info-play-btn"
+                    style="flex: 0 0 auto; min-width: 120px;">
+                    Play
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Auth Check
+        const user = JSON.parse(localStorage.getItem('ott_user_data') || 'null');
+        if (!user) {
+            window.location.href = 'index.html';
+        }
+
+        // Check if page was loaded via back/forward button or has skip_splash param
+        const entries = performance.getEntriesByType("navigation");
+        const urlParams = new URLSearchParams(window.location.search);
+
+        if ((entries.length > 0 && entries[0].type === "back_forward") || urlParams.has('skip_splash')) {
+            document.getElementById('splash').style.display = 'none';
+        }
+    </script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="#" class="nav-logo">FLASH</a>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">TV Shows</a></li>
+                <li><a href="#">Movies</a></li>
+                <li><a href="#">New & Popular</a></li>
+                <li><a href="#">My List</a></li>
+            </ul>
+        </div>
+        <div class="nav-right">
+            <div class="nav-search">
+                <input type="text" id="search-input" placeholder="Titles, people, genres">
+                <svg id="search-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path
+                        d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                </svg>
+            </div>
+            <a href="index.html" class="nav-login">Login</a>
+            <span id="sub-badge" onclick="window.location.href='subscription.html'"></span>
+
+            <a href="profile.html" class="nav-profile">
+                <div class="profile-avatar-container">
+                    <span id="nav-avatar">U</span>
+                </div>
+            </a>
+
+            <script>
+                // Update avatar letter
+                const userData = JSON.parse(localStorage.getItem('ott_user_data') || '{}');
+                const userName = userData.name;
+                if (userName) {
+                    document.getElementById('nav-avatar').innerText = userName.charAt(0).toUpperCase();
+                }
+
+                // Show Subscription Badge
+                if (userData.subscriptionPlan) {
+                    const badge = document.getElementById('sub-badge');
+                    const sub = userData.subscriptionPlan;
+                    badge.innerText = sub.toUpperCase();
+                    badge.style.display = 'inline-block';
+
+                    if (sub === 'gold') {
+                        badge.style.color = '#FFD700'; // Gold
+                        badge.style.borderColor = '#FFD700';
+                    } else if (sub === 'silver') {
+                        badge.style.color = '#C0C0C0'; // Silver
+                        badge.style.borderColor = '#C0C0C0';
+                    } else if (sub === 'bronze') {
+                        badge.style.color = '#CD7F32'; // Bronze
+                        badge.style.borderColor = '#CD7F32';
+                    }
+                }
+            </script>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">LEO</h1>
+            <p class="hero-desc">
+                Parthiban is a mild-mannered cafe owner in Kashmir, who fends off a gang of murderous thugs and gains
+                attention from a drug cartel claiming he was once a part of them.
+            </p>
+            <div class="hero-buttons">
+                <a href="watch.html?video=videos/leo1.mp4&title=Leo&premium=true" class="btn btn-white">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                    Play
+                </a>
+                <button class="btn btn-gray" id="hero-more-info">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="margin-right:5px">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                    </svg>
+                    More Info
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Video Rows Container -->
+    <div id="rows-container">
+        <!-- Javascript will populate rows here -->
+    </div>
+
+    <script src="scripts/modal_helpers.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+
+</html>

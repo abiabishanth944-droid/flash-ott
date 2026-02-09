@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash OTT - Login</title>
+    <link rel="icon" type="image/png" href="images/flash.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/auth.css">
+</head>
+
+<body class="auth-body">
+    <header class="auth-header">
+        <a href="#" class="logo">FLASH</a>
+    </header>
+
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1 class="auth-title">Sign In</h1>
+            <div id="error-msg" class="error-message"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <input type="email" id="login-email" class="form-control" placeholder="Email or phone number"
+                        required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="login-password" class="form-control" placeholder="Password" required
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>New to Flash OTT? <a href="signup.html" class="auth-link">Sign up now.</a></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Auto-login check removed as per user request to always show login page
+        // window.addEventListener('DOMContentLoaded', () => {
+        //     const user = JSON.parse(localStorage.getItem('ott_user_data') || 'null');
+        //     if (user && user.email) {
+        //         // User is already logged in
+        //         if (user.isAdmin) {
+        //             window.location.href = 'admin.html';
+        //         } else {
+        //             window.location.href = 'home.html';
+        //         }
+        //     }
+        // });
+
+        document.getElementById('login-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errorDiv = document.getElementById('error-msg');
+            errorDiv.style.display = 'none';
+            errorDiv.innerText = '';
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Store user data (including admin status and subscription)
+                    console.log('Login success data:', data);
+                    localStorage.setItem('ott_user_data', JSON.stringify(data.user));
+
+                    if (data.user.isAdmin) {
+                        // Admin doesn't need a welcome alert, just redirect
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'home.html';
+                    }
+                } else {
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerText = data.message;
+                }
+            } catch (err) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerText = 'Connection error. Is the server running?';
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+
+</html>

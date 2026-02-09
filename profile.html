@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash OTT - Profile</title>
+    <link rel="icon" type="image/png" href="images/flash.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/home.css">
+    <link rel="stylesheet" href="styles/profile.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="home.html" class="nav-logo">FLASH</a>
+        </div>
+    </nav>
+
+    <div class="profile-container">
+        <div class="profile-content">
+            <a href="home.html" class="back-link">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                </svg>
+                Back to Home
+            </a>
+
+            <div class="profile-header">
+                <div class="profile-avatar" id="avatar">U</div>
+                <div>
+                    <h1 class="profile-title">Profile</h1>
+                    <p style="color: #bbb;">Member since 2024</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Account Details</h2>
+            <div class="profile-details">
+                <div class="detail-row">
+                    <span class="detail-label">Name</span>
+                    <div
+                        style="display: flex; align-items: center; gap: 10px; flex-grow: 1; justify-content: flex-end;">
+                        <span class="detail-value" id="profile-name">Loading...</span>
+                        <input type="text" id="edit-name-input" class="form-control"
+                            style="display:none; width: 150px; padding: 5px;" />
+                        <button id="edit-name-btn" class="btn-secondary"
+                            style="padding: 2px 8px; font-size: 12px; margin-left:10px;">Edit</button>
+                        <button id="save-name-btn" class="btn-primary"
+                            style="display:none; padding: 2px 8px; font-size: 12px; margin-left:10px;">Save</button>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" id="profile-email">Loading...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Plan</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="detail-value" id="profile-plan">Free</span>
+                        <a href="subscription.html"
+                            style="font-size: 12px; color: var(--primary-red); border: 1px solid var(--primary-red); padding: 2px 8px; border-radius: 4px;">Change
+                            Plan</a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button class="btn btn-signout" onclick="signOut()">Sign Out</button>
+                <button class="btn btn-secondary" onclick="switchAccount()"
+                    style="flex: 1; border: 1px solid #444;">Login to another account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let currentUser = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userData = localStorage.getItem('ott_user_data');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+            }
+
+            // Fallback to old keys if data missing (migration support)
+            const name = currentUser.name || localStorage.getItem('ott_name') || 'App User';
+            const email = currentUser.email || localStorage.getItem('ott_user') || 'user@example.com';
+
+            document.getElementById('profile-name').innerText = name;
+            document.getElementById('profile-email').innerText = email;
+
+            const plan = currentUser.subscriptionStatus === 'active' ? (currentUser.subscriptionPlan || 'Premium') : 'Free';
+            // Or fallback
+            const oldPlan = localStorage.getItem('ott_subscription');
+            document.getElementById('profile-plan').innerText = (plan !== 'Free' ? plan : (oldPlan || 'Free')).toUpperCase();
+
+
+            // Set first letter for avatar
+            updateAvatar(name);
+
+            // Edit Name Logic
+            const editBtn = document.getElementById('edit-name-btn');
+            const saveBtn = document.getElementById('save-name-btn');
+            const nameSpan = document.getElementById('profile-name');
+            const nameInput = document.getElementById('edit-name-input');
+
+            editBtn.addEventListener('click', () => {
+                nameInput.value = nameSpan.innerText;
+                nameSpan.style.display = 'none';
+                nameInput.style.display = 'block';
+                editBtn.style.display = 'none';
+                saveBtn.style.display = 'inline-block';
+            });
+
+            saveBtn.addEventListener('click', async () => {
+                const newName = nameInput.value.trim();
+                if (!newName) return alert('Name cannot be empty');
+
+                try {
+                    const res = await fetch(`${API_URL}/api/users/${currentUser.id || currentUser._id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: newName })
+                    });
+
+                    if (res.ok) {
+                        // Update UI
+                        nameSpan.innerText = newName;
+                        updateAvatar(newName);
+
+                        // Update LocalStorage
+                        currentUser.name = newName;
+                        localStorage.setItem('ott_user_data', JSON.stringify(currentUser));
+                        localStorage.setItem('ott_name', newName); // Legacy support
+
+                        // Reset View
+                        nameSpan.style.display = 'inline';
+                        nameInput.style.display = 'none';
+                        editBtn.style.display = 'inline-block';
+                        saveBtn.style.display = 'none';
+                    } else {
+                        alert('Failed to update profile');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Error updating profile');
+                }
+            });
+        });
+
+        function updateAvatar(name) {
+            if (name) {
+                document.getElementById('avatar').innerText = name.charAt(0).toUpperCase();
+            }
+        }
+
+        function signOut() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        function switchAccount() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

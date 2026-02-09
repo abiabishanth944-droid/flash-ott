@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash OTT - Watch</title>
+    <link rel="icon" type="image/png" href="images/flash.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/home.css">
+</head>
+
+<body>
+    <div class="watch-container">
+        <a href="home.html?skip_splash=true" class="back-btn">← Back to Browse</a>
+        <div style="position: absolute; top: 15px; right: 15px; display: flex; gap: 10px; z-index: 100;">
+            <button id="download-action" class="back-btn" style="position: static;">⬇ Download</button>
+            <button id="add-list-action" class="back-btn" style="position: static;">+ Add to My List</button>
+        </div>
+
+        <!-- Simulated Video Player -->
+        <video id="main-player" class="video-player" controls style="background: black;">
+            Your browser does not support the video tag.
+        </video>
+
+    </div>
+
+    <script>
+        const player = document.getElementById('main-player');
+
+        // Get current video info from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoFile = urlParams.get('video');
+        const videoTitle = urlParams.get('title') || 'Unknown Video';
+        const videoImage = urlParams.get('image') || 'images/default.jpg';
+        const videoType = urlParams.get('type') || 'movie';
+        // Fix: Define isPremium here
+        const isPremium = urlParams.get('premium') === 'true';
+
+        // Error Handling
+        player.addEventListener('error', (e) => {
+            console.error('Video Error:', player.error);
+            showNotification('Error playing video: ' + (player.error ? player.error.message : 'Unknown error'));
+        });
+
+        // Current video object
+        const currentVideo = {
+            title: videoTitle,
+            image: videoImage,
+            video: videoFile,
+            type: videoType
+        };
+
+        if (videoFile) {
+            console.log('Loading video:', videoFile);
+
+            // Check Premium Logic
+            if (isPremium) {
+                const user = JSON.parse(localStorage.getItem('ott_user_data') || '{}');
+                if (!user.isAdmin && user.subscriptionStatus !== 'active') {
+                    alert('Premium Content. Please subscribe.');
+                    window.location.href = 'subscription.html';
+                }
+            }
+
+            player.src = videoFile;
+            player.load();
+            player.play().catch(e => {
+                console.log('Autoplay prevented:', e);
+            });
+
+            // Count View
+            const videoId = urlParams.get('id');
+            if (videoId) {
+                fetch(`http://localhost:3000/api/movies/${videoId}/view`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => console.log('View counted:', data))
+                    .catch(err => console.error('Error counting view:', err));
+            }
+        } else {
+            console.error('No video file specified in URL');
+            alert('Error: No video specified. Please go back and try again.');
+        }
+
+        const listBtn = document.getElementById('add-list-action');
+
+        // Check if video is in My List
+        function isInMyList() {
+            const myList = JSON.parse(localStorage.getItem('ott_mylist') || '[]');
+            return myList.some(item => item.video === currentVideo.video);
+        }
+
+        // Update list button state
+        function updateListButton() {
+            if (isInMyList()) {
+                listBtn.innerText = '✓ In My List';
+                listBtn.style.background = 'rgba(229, 9, 20, 0.8)'; // Red
+            } else {
+                listBtn.innerText = '+ Add to My List';
+                listBtn.style.background = 'rgba(0, 0, 0, 0.4)';
+            }
+        }
+
+        // Toggle List
+        listBtn.addEventListener('click', () => {
+            let myList = JSON.parse(localStorage.getItem('ott_mylist') || '[]');
+
+            if (isInMyList()) {
+                // Remove
+                myList = myList.filter(item => item.video !== currentVideo.video);
+                showNotification('Removed from My List');
+            } else {
+                // Add
+                myList.push(currentVideo);
+                showNotification('Added to My List');
+            }
+
+            localStorage.setItem('ott_mylist', JSON.stringify(myList));
+            updateListButton();
+        });
+
+        // Download Video Logic
+        document.getElementById('download-action').addEventListener('click', () => {
+            const videoUrl = currentVideo.video; // e.g., "videos/leo.mp4"
+
+            // Construct download URL
+            // We must use absolute URL if the user is opening this via file:// protocol
+            const API_BASE = 'http://localhost:3000';
+            let downloadUrl = `${API_BASE}/api/download?file=${encodeURIComponent(videoUrl)}`;
+
+            // Check if it's an external link (start with http)
+            if (videoUrl.startsWith('http')) {
+                // Fallback for external links
+                window.open(videoUrl, '_blank');
+                showNotification('Opening external video...');
+                return;
+            }
+
+            showNotification('Starting download...');
+
+            // Direct navigation is the most reliable way to trigger a download
+            window.location.href = downloadUrl;
+        });
+
+        updateListButton();
+
+        // Show notification
+        function showNotification(message) {
+            // Remove existing notification if any
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 8px;
+                font-size: 16px;
+                z-index: 10000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+                animation: slideDown 0.3s ease;
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+
+
+    </script>
+</body>
+
+</html>

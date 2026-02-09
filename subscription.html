@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash OTT - Choose Plan</title>
+    <link rel="icon" type="image/png" href="images/flash.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/subscription.css">
+</head>
+
+<body>
+    <div class="plan-container">
+        <div class="plan-header">
+            <h1 class="plan-title">Choose Your Plan</h1>
+            <p>Unlock premium movies like 2012, Justice League and more.</p>
+        </div>
+
+        <div class="plans-grid">
+            <!-- Bronze Plan -->
+            <div class="plan-card">
+                <div class="plan-name">Bronze</div>
+                <div class="plan-price">₹1</div>
+                <div class="plan-features">
+                    <div class="feature-item">✓ SD Quality (480p)</div>
+                    <div class="feature-item">✓ Watch on Mobile</div>
+                    <div class="feature-item">✓ Limited Movies</div>
+                </div>
+                <button class="btn btn-subscribe" onclick="selectPlan('bronze')">Select Bronze</button>
+            </div>
+
+            <!-- Silver Plan -->
+            <div class="plan-card" style="border-color: silver;">
+                <div class="plan-name" style="color: silver;">Silver</div>
+                <div class="plan-price">₹2</div>
+                <div class="plan-features">
+                    <div class="feature-item">✓ HD Quality (720p)</div>
+                    <div class="feature-item">✓ Watch on Mobile & Laptop</div>
+                    <div class="feature-item">✓ All Movies</div>
+                </div>
+                <button class="btn btn-subscribe" style="background: silver; color: black;"
+                    onclick="selectPlan('silver')">Select Silver</button>
+            </div>
+
+            <!-- Gold Plan -->
+            <div class="plan-card" style="border-color: gold;">
+                <div class="plan-name" style="color: gold;">Gold</div>
+                <div class="plan-price">₹5</div>
+                <div class="plan-features">
+                    <div class="feature-item">✓ Ultra HD (4K)</div>
+                    <div class="feature-item">✓ Watch on Any Device</div>
+                    <div class="feature-item">✓ All Movies + Downloads</div>
+                </div>
+                <button class="btn btn-subscribe" style="background: gold; color: black;"
+                    onclick="selectPlan('gold')">Select Gold</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectPlan(plan) {
+            let price = 0;
+            switch (plan) {
+                case 'bronze': price = 1; break;
+                case 'silver': price = 2; break;
+                case 'gold': price = 5; break;
+            }
+            window.location.href = `payment.html?plan=${plan}&price=${price}`;
+        }
+    </script>
+</body>
+
+</html>

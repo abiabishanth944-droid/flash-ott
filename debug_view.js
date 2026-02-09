@@ -1,0 +1,1 @@
+﻿const mongoose = require('mongoose'); const Movie = require('./models/Movie'); mongoose.connect('mongodb://127.0.0.1:27017/flashott').then(async () => { const m = await Movie.findOne({title: 'Leo'}); if(m) { console.log('Found ID:', m._id); console.log('Current Views:', m.views); } else { console.log('Movie not found'); } mongoose.connection.close(); });
